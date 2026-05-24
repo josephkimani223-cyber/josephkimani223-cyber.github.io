@@ -1,0 +1,49 @@
+---
+import ArticleCard from "../components/ArticleCard.astro";
+import CategoryPill from "../components/CategoryPill.astro";
+import Hero from "../components/Hero.astro";
+import SectionHeading from "../components/SectionHeading.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { getAllPosts, getCategories, getSiteSettings } from "../lib/content";
+
+const [settings, posts, categories] = await Promise.all([
+  getSiteSettings(),
+  getAllPosts(),
+  getCategories()
+]);
+const featuredPosts = posts.filter((post) => post.featured).slice(0, 3);
+
+const heroPost = featuredPosts[0] || posts[0];
+const latestPosts = posts.slice(0, 6);
+---
+
+<BaseLayout description={settings.description}>
+  <Hero settings={settings} featuredPost={heroPost} />
+
+  <section class="page-section featured-section">
+    <SectionHeading
+      eyebrow="Featured"
+      title="精选文章"
+      description="围绕工程、产品和写作实践，保留可以反复回看的笔记。"
+      href="/articles"
+      linkLabel="全部文章"
+    />
+    <div class="article-grid">
+      {featuredPosts.map((post, index) => <ArticleCard post={post} featured={index === 0} />)}
+    </div>
+  </section>
+
+  <section class="page-section latest-section">
+    <SectionHeading eyebrow="Latest" title="最新更新" description="按发布时间倒序排列。" />
+    <div class="article-grid">
+      {latestPosts.map((post) => <ArticleCard post={post} />)}
+    </div>
+  </section>
+
+  <section class="page-section topics-section">
+    <SectionHeading eyebrow="Topics" title="主题分类" description="从一个主题进入，顺着上下文阅读。" />
+    <div class="category-grid">
+      {categories.map((category) => <CategoryPill category={category} />)}
+    </div>
+  </section>
+</BaseLayout>

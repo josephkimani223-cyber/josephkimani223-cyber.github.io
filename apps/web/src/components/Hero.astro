@@ -1,0 +1,59 @@
+---
+import { ArrowRight, Sparkles } from "lucide-astro";
+import type { Post, SiteSettings } from "../lib/types";
+import { formatDate } from "../lib/content";
+
+type Props = {
+  settings: SiteSettings;
+  featuredPost?: Post;
+};
+
+const { settings, featuredPost } = Astro.props;
+---
+
+<section class="hero-section">
+  <div class="hero-copy">
+    <div class="eyebrow">
+      <Sparkles size={16} />
+      <span>Neural Expressive Journal</span>
+    </div>
+    <h1>{settings.title}</h1>
+    <p>{settings.description}</p>
+    <div class="hero-actions">
+      <a class="button-primary" href="/articles">
+        阅读文章
+        <ArrowRight size={18} />
+      </a>
+      <a class="button-ghost" href="/search">搜索主题</a>
+    </div>
+  </div>
+
+  <div class="hero-collage" aria-label="博客内容概览">
+    <div class="collage-tile tile-brief">
+      <span>Daily Brief</span>
+      <strong>写作 / 工程 / 产品</strong>
+    </div>
+    <div class="collage-tile tile-neural">
+      <span>Neural</span>
+      <strong>Expressive</strong>
+    </div>
+    <div class="collage-tile tile-search">
+      <span>Search notes</span>
+      <small>Astro · Sanity · Design</small>
+    </div>
+    <div class="collage-tile tile-feature">
+      <span>Featured</span>
+      <strong>{featuredPost?.title || "持续写作系统"}</strong>
+      {featuredPost && <small>{formatDate(featuredPost.publishedAt)}</small>}
+    </div>
+    <div class="collage-tile tile-wave">
+      <div class="wave-control">
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+    </div>
+  </div>
+</section>

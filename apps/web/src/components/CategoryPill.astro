@@ -1,0 +1,16 @@
+---
+import type { Category } from "../lib/types";
+
+type Props = {
+  category: Category;
+};
+
+const { category } = Astro.props;
+const accent = category.color || "blue";
+---
+
+<a class:list={["category-pill", `accent-${accent}`]} href={`/categories/${category.slug}`}>
+  <span></span>
+  <strong>{category.title}</strong>
+  {category.description && <small>{category.description}</small>}
+</a>

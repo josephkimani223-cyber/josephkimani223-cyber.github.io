@@ -1,0 +1,20 @@
+---
+import CategoryPill from "../../components/CategoryPill.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getCategories } from "../../lib/content";
+
+const categories = await getCategories();
+---
+
+<BaseLayout title="分类" description="按主题浏览文章分类。">
+  <section class="taxonomy-hero">
+    <p class="article-kicker">Categories</p>
+    <h1>分类</h1>
+    <p>用少量稳定主题组织文章，让阅读路径更清楚。</p>
+  </section>
+  <section class="page-section">
+    <div class="category-grid">
+      {categories.map((category) => <CategoryPill category={category} />)}
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Neural Notes Admin</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <span class="eyebrow">Local CMS</span>
+        <h1>Neural Notes Admin</h1>
+      </div>
+      <button id="buildButton" class="primary-button">构建静态网站</button>
+    </header>
+
+    <main class="workspace">
+      <aside class="sidebar">
+        <div class="panel">
+          <div class="panel-header">
+            <h2>文章</h2>
+            <button id="newPostButton" title="新建文章">+</button>
+          </div>
+          <div id="postList" class="post-list"></div>
+        </div>
+
+        <div class="panel">
+          <h2>站点设置</h2>
+          <label>站点名称<input id="siteTitle" /></label>
+          <label>站点描述<textarea id="siteDescription"></textarea></label>
+          <label>首页简介<textarea id="siteIntro"></textarea></label>
+          <label>站点 URL<input id="siteUrl" /></label>
+          <label>作者<input id="authorName" /></label>
+          <button id="saveSiteButton">保存设置</button>
+        </div>
+      </aside>
+
+      <section class="editor">
+        <div class="editor-grid">
+          <label>标题<input id="title" /></label>
+          <label>Slug<input id="slug" /></label>
+          <label>摘要<textarea id="excerpt"></textarea></label>
+          <label>发布时间<input id="publishedAt" /></label>
+          <label>阅读分钟<input id="readingMinutes" type="number" min="1" /></label>
+          <label class="checkbox"><input id="featured" type="checkbox" /> 精选文章</label>
+          <label>分类<select id="categories" multiple></select></label>
+          <label>标签<select id="tags" multiple></select></label>
+          <label>SEO 标题<input id="seoTitle" /></label>
+          <label>SEO 描述<textarea id="seoDescription"></textarea></label>
+          <label>封面 URL<input id="coverUrl" /></label>
+          <label>封面替代文本<input id="coverAlt" /></label>
+        </div>
+
+        <label class="body-field">正文 Markdown<textarea id="body"></textarea></label>
+
+        <div class="actions">
+          <button id="savePostButton" class="primary-button">保存文章</button>
+          <button id="deletePostButton" class="danger-button">删除文章</button>
+          <span id="status"></span>
+        </div>
+
+        <section class="preview">
+          <h2>预览</h2>
+          <article id="preview"></article>
+        </section>
+      </section>
+    </main>
+
+    <script src="/app.js"></script>
+  </body>
+</html>

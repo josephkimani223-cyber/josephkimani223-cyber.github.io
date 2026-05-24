@@ -1,0 +1,17 @@
+{
+  "title": "Neural Notes",
+  "description": "一个关于技术、写作和产品思考的个人博客。",
+  "intro": "记录工程实践、产品观察和持续写作。",
+  "siteUrl": "https://josephkimani223-cyber.github.io/",
+  "authorName": "XMO",
+  "socialLinks": [
+    {
+      "label": "GitHub",
+      "href": "https://github.com/"
+    },
+    {
+      "label": "RSS",
+      "href": "/rss.xml"
+    }
+  ]
+}

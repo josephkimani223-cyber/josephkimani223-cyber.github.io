@@ -1,0 +1,41 @@
+---
+import { Menu, Search, Sparkles, SunMoon, X } from "lucide-astro";
+import { navItems } from "../lib/site";
+
+type Props = {
+  title: string;
+};
+
+const { title } = Astro.props;
+const currentPath = Astro.url.pathname;
+
+function activeClass(href: string) {
+  if (href === "/") return currentPath === "/" ? "is-active" : "";
+  return currentPath.startsWith(href) ? "is-active" : "";
+}
+---
+
+<header class="site-header" transition:persist="site-header">
+  <a class="brand-link" href="/" aria-label={`${title} 首页`}>
+    <span class="brand-mark" aria-hidden="true"><Sparkles size={18} stroke-width={2.4} /></span>
+    <span>{title}</span>
+  </a>
+
+  <nav class="nav-pill" aria-label="主导航" data-nav-menu>
+    <span class="nav-indicator" aria-hidden="true"></span>
+    {navItems.map((item) => <a class={activeClass(item.href)} href={item.href}>{item.label}</a>)}
+  </nav>
+
+  <div class="header-actions">
+    <a class="icon-button search-button" href="/search" aria-label="搜索文章">
+      <Search size={18} />
+    </a>
+    <button class="icon-button" type="button" data-theme-toggle aria-label="切换深浅色">
+      <SunMoon size={18} />
+    </button>
+    <button class="icon-button mobile-menu-button" type="button" data-menu-toggle aria-label="打开导航" aria-expanded="false">
+      <Menu class="menu-open-icon" size={18} />
+      <X class="menu-close-icon" size={18} />
+    </button>
+  </div>
+</header>

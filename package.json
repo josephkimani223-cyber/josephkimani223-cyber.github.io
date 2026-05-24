@@ -1,0 +1,27 @@
+{
+  "name": "neural-expressive-blog",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@10.30.3",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "pnpm --filter @neural-blog/web dev",
+    "dev:web": "pnpm --filter @neural-blog/web dev",
+    "dev:admin": "pnpm --filter @neural-blog/admin dev",
+    "dev:studio": "pnpm --filter @neural-blog/studio dev",
+    "build": "pnpm --filter @neural-blog/web build",
+    "build:web": "pnpm --filter @neural-blog/web build",
+    "build:site": "pnpm --filter @neural-blog/web build",
+    "build:all": "pnpm -r build",
+    "check": "pnpm -r check",
+    "preview:web": "pnpm --filter @neural-blog/web preview",
+    "pages:preview": "pnpm build && pnpm --filter @neural-blog/web preview",
+    "test:content": "node --test apps/web/src/lib/localContent.test.mjs",
+    "deploy:web": "pnpm build"
+  },
+  "devDependencies": {
+    "wrangler": "^4.93.0"
+  }
+}

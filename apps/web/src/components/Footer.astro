@@ -1,0 +1,21 @@
+---
+import type { SiteSettings } from "../lib/types";
+
+type Props = {
+  settings: SiteSettings;
+};
+
+const { settings } = Astro.props;
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div>
+    <p class="footer-kicker">{settings.authorName}</p>
+    <p>{settings.intro}</p>
+  </div>
+  <div class="footer-links">
+    {settings.socialLinks.map((link) => <a href={link.href}>{link.label}</a>)}
+  </div>
+  <p class="footer-meta">© {year} {settings.title}</p>
+</footer>

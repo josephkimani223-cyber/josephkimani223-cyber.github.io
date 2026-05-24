@@ -1,0 +1,20 @@
+---
+type Props = {
+  eyebrow?: string;
+  title: string;
+  description?: string;
+  href?: string;
+  linkLabel?: string;
+};
+
+const { eyebrow, title, description, href, linkLabel } = Astro.props;
+---
+
+<div class="section-heading">
+  <div>
+    {eyebrow && <p class="section-eyebrow">{eyebrow}</p>}
+    <h2>{title}</h2>
+    {description && <p>{description}</p>}
+  </div>
+  {href && linkLabel && <a href={href}>{linkLabel}</a>}
+</div>

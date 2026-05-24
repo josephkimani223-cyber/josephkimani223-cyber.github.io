@@ -1,0 +1,38 @@
+---
+import ArticleCard from "../../components/ArticleCard.astro";
+import EmptyState from "../../components/EmptyState.astro";
+import SectionHeading from "../../components/SectionHeading.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getCategories, getPostsByCategory } from "../../lib/content";
+
+export async function getStaticPaths() {
+  const categories = await getCategories();
+  return categories.map((category) => ({
+    params: { slug: category.slug },
+    props: { category }
+  }));
+}
+
+const { category } = Astro.props;
+const posts = await getPostsByCategory(category.slug);
+---
+
+<BaseLayout title={category.title} description={category.description || `${category.title} 分类下的文章。`}>
+  <section class="taxonomy-hero">
+    <p class="article-kicker">Category</p>
+    <h1>{category.title}</h1>
+    {category.description && <p>{category.description}</p>}
+  </section>
+  {
+    posts.length ? (
+      <section class="page-section">
+        <SectionHeading title={`${posts.length} 篇文章`} />
+        <div class="article-grid">
+          {posts.map((post) => <ArticleCard post={post} />)}
+        </div>
+      </section>
+    ) : (
+      <EmptyState title="还没有文章" description="这个分类下暂时没有已发布内容。" />
+    )
+  }
+</BaseLayout>

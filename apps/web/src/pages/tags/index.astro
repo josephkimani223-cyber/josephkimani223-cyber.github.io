@@ -1,0 +1,26 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getTags } from "../../lib/content";
+
+const tags = await getTags();
+---
+
+<BaseLayout title="标签" description="按标签浏览文章。">
+  <section class="taxonomy-hero">
+    <p class="article-kicker">Tags</p>
+    <h1>标签</h1>
+    <p>用更细的关键词串联文章中的概念、工具和方法。</p>
+  </section>
+  <section class="page-section">
+    <div class="tag-grid">
+      {
+        tags.map((tag) => (
+          <a class="tag-pill" href={`/tags/${tag.slug}`}>
+            <strong>{tag.title}</strong>
+            {tag.description && <small>{tag.description}</small>}
+          </a>
+        ))
+      }
+    </div>
+  </section>
+</BaseLayout>

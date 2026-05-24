@@ -1,0 +1,43 @@
+---
+import { ArrowUpRight } from "lucide-astro";
+import { formatDate } from "../lib/content";
+import type { Post } from "../lib/types";
+
+type Props = {
+  post: Post;
+  featured?: boolean;
+};
+
+const { post, featured = false } = Astro.props;
+const accent = post.categories[0]?.color || "blue";
+---
+
+<article class:list={["article-card", featured && "article-card-featured", `accent-${accent}`]}>
+  <a class="article-card-link" href={`/articles/${post.slug}`} aria-label={`阅读 ${post.title}`}>
+    <div class="article-media">
+      {
+        post.coverImage?.url ? (
+          <img src={post.coverImage.url} alt={post.coverImage.alt || post.title} loading="lazy" decoding="async" />
+        ) : (
+          <div class="generated-cover" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+        )
+      }
+    </div>
+    <div class="article-card-body">
+      <div class="article-meta">
+        <span>{formatDate(post.publishedAt)}</span>
+        {post.readingMinutes && <span>{post.readingMinutes} 分钟</span>}
+      </div>
+      <h2>{post.title}</h2>
+      <p>{post.excerpt}</p>
+      <div class="article-card-foot">
+        <span>{post.categories[0]?.title || "随笔"}</span>
+        <ArrowUpRight size={17} />
+      </div>
+    </div>
+  </a>
+</article>

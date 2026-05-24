@@ -1,0 +1,20 @@
+[
+  {
+    "title": "工程札记",
+    "slug": "engineering",
+    "description": "前端、架构和工具链中的实际经验。",
+    "color": "blue"
+  },
+  {
+    "title": "产品观察",
+    "slug": "product",
+    "description": "围绕 AI 产品、交互和创作工具的思考。",
+    "color": "green"
+  },
+  {
+    "title": "写作方法",
+    "slug": "writing",
+    "description": "把复杂问题写清楚的工作流。",
+    "color": "yellow"
+  }
+]

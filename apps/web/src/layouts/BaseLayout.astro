@@ -1,0 +1,286 @@
+---
+import { ClientRouter } from "astro:transitions";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import { getSiteSettings } from "../lib/content";
+import "../styles/global.css";
+
+type Props = {
+  title?: string;
+  description?: string;
+  image?: string;
+  type?: "website" | "article";
+};
+
+const settings = await getSiteSettings();
+const { title, description = settings.description, image, type = "website" } = Astro.props;
+const pageTitle = title ? `${title} · ${settings.title}` : settings.title;
+const canonical = new URL(Astro.url.pathname, settings.siteUrl).toString();
+const ogImage = image || settings.defaultSeoImage?.url;
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <meta property="og:type" content={type} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#f8faf7" />
+    <ClientRouter />
+    <script is:inline>
+      (() => {
+        const root = document.documentElement;
+        const savedTheme = localStorage.getItem("theme");
+        const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        root.dataset.theme = savedTheme || (prefersDark ? "dark" : "light");
+
+        let isScrolled = false;
+        let scrollFrame = 0;
+
+        const updateScrollState = () => {
+          const nextIsScrolled = window.scrollY > 28;
+          if (nextIsScrolled === isScrolled) return;
+          isScrolled = nextIsScrolled;
+          root.classList.toggle("has-scrolled", nextIsScrolled);
+        };
+
+        window.__neuralBlogUpdateScrollState = updateScrollState;
+        updateScrollState();
+
+        if (window.__neuralBlogScrollReady) return;
+        window.__neuralBlogScrollReady = true;
+        let scrollTimer;
+        window.addEventListener(
+          "scroll",
+          () => {
+            if (!root.classList.contains("is-scrolling")) root.classList.add("is-scrolling");
+            if (!scrollFrame) {
+              scrollFrame = requestAnimationFrame(() => {
+                scrollFrame = 0;
+                updateScrollState();
+              });
+            }
+            window.clearTimeout(scrollTimer);
+            scrollTimer = window.setTimeout(() => {
+              root.classList.remove("is-scrolling");
+            }, 140);
+          },
+          { passive: true }
+        );
+      })();
+    </script>
+    <script is:inline>
+      (() => {
+        if (window.__neuralBlogShellReady) return;
+        window.__neuralBlogShellReady = true;
+
+        const root = document.documentElement;
+
+        function preferredTheme() {
+          const savedTheme = localStorage.getItem("theme");
+          if (savedTheme === "dark" || savedTheme === "light") return savedTheme;
+          return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+
+        function applyTheme(theme) {
+          root.dataset.theme = theme;
+          root.style.colorScheme = theme;
+        }
+
+        function normalizePath(path) {
+          const cleanPath = path.replace(/\/$/, "");
+          return cleanPath || "/";
+        }
+
+        function currentPath() {
+          return normalizePath(window.location.pathname);
+        }
+
+        function linkPath(link) {
+          return normalizePath(new URL(link.href, window.location.origin).pathname);
+        }
+
+        function isCurrentLink(link) {
+          const path = currentPath();
+          const href = linkPath(link);
+          return href === "/" ? path === "/" : path === href || path.startsWith(`${href}/`);
+        }
+
+        function activeNavLink(navMenu) {
+          if (!navMenu) return undefined;
+          const links = Array.from(navMenu.querySelectorAll("a"));
+          return links.find(isCurrentLink) || links[0];
+        }
+
+        function moveNavIndicator(navMenu, target, options = {}) {
+          if (!navMenu || !target) return;
+          const navRect = navMenu.getBoundingClientRect();
+          const targetRect = target.getBoundingClientRect();
+
+          window.clearTimeout(navMenu._navIndicatorTimer);
+          if (options.instant) navMenu.classList.add("is-instant");
+          else navMenu.classList.add("is-moving");
+          navMenu.style.setProperty("--nav-indicator-x", `${targetRect.left - navRect.left}px`);
+          navMenu.style.setProperty("--nav-indicator-y", `${targetRect.top - navRect.top}px`);
+          navMenu.style.setProperty("--nav-indicator-w", `${targetRect.width}px`);
+          navMenu.style.setProperty("--nav-indicator-h", `${targetRect.height}px`);
+          navMenu.classList.add("has-indicator");
+
+          if (options.instant) {
+            requestAnimationFrame(() => navMenu.classList.remove("is-instant"));
+            navMenu.classList.remove("is-moving");
+          } else {
+            navMenu._navIndicatorTimer = window.setTimeout(() => {
+              navMenu.classList.remove("is-moving");
+            }, 320);
+          }
+        }
+
+        function setActiveNav(navMenu, target, options = {}) {
+          if (!navMenu || !target) return;
+          navMenu.querySelectorAll("a").forEach((link) => link.classList.toggle("is-active", link === target));
+          moveNavIndicator(navMenu, target, options);
+        }
+
+        function closeMobileMenu() {
+          const navMenu = document.querySelector("[data-nav-menu]");
+          const menuButton = document.querySelector("[data-menu-toggle]");
+          navMenu?.classList.remove("is-open");
+          menuButton?.setAttribute("aria-expanded", "false");
+        }
+
+        function showRouteLoader() {
+          root.classList.add("is-route-loading");
+        }
+
+        function hideRouteLoader() {
+          window.setTimeout(() => root.classList.remove("is-route-loading"), 120);
+        }
+
+        function ensureSolidPageBackground() {
+          const styleId = "solid-page-background-override";
+          let style = document.getElementById(styleId);
+          if (!style) {
+            style = document.createElement("style");
+            style.id = styleId;
+            document.head.append(style);
+          }
+
+          style.textContent = `
+            html,
+            body {
+              background: var(--bg) !important;
+              background-image: none !important;
+            }
+
+            .ambient-field,
+            .ambient-field::before,
+            .ambient-field::after {
+              display: none !important;
+              background: transparent !important;
+              background-image: none !important;
+            }
+          `;
+        }
+
+        function setupShell() {
+          applyTheme(preferredTheme());
+          ensureSolidPageBackground();
+          window.__neuralBlogUpdateScrollState?.();
+          const navMenu = document.querySelector("[data-nav-menu]");
+          const menuButton = document.querySelector("[data-menu-toggle]");
+          const themeButton = document.querySelector("[data-theme-toggle]");
+          const navLinks = Array.from(navMenu?.querySelectorAll("a") || []);
+
+          if (navMenu && !navMenu.dataset.shellReady) {
+            navMenu.dataset.shellReady = "true";
+            navLinks.forEach((link) => {
+              link.addEventListener("click", (event) => {
+                if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                setActiveNav(navMenu, link);
+                showRouteLoader();
+                closeMobileMenu();
+              });
+            });
+          }
+
+          if (menuButton && !menuButton.dataset.shellReady) {
+            menuButton.dataset.shellReady = "true";
+            menuButton.addEventListener("click", () => {
+              const isOpen = navMenu?.classList.toggle("is-open") || false;
+              menuButton.setAttribute("aria-expanded", String(isOpen));
+              requestAnimationFrame(() => setActiveNav(navMenu, activeNavLink(navMenu), { instant: true }));
+            });
+          }
+
+          if (themeButton && !themeButton.dataset.shellReady) {
+            themeButton.dataset.shellReady = "true";
+            themeButton.addEventListener("click", () => {
+              const nextTheme = root.dataset.theme === "dark" ? "light" : "dark";
+              applyTheme(nextTheme);
+              localStorage.setItem("theme", nextTheme);
+            });
+          }
+
+          requestAnimationFrame(() => setActiveNav(navMenu, activeNavLink(navMenu), { instant: true }));
+        }
+
+        let resizeFrame = 0;
+        window.addEventListener("resize", () => {
+          if (resizeFrame) return;
+          resizeFrame = requestAnimationFrame(() => {
+            resizeFrame = 0;
+            const navMenu = document.querySelector("[data-nav-menu]");
+            setActiveNav(navMenu, activeNavLink(navMenu), { instant: true });
+          });
+        });
+
+        document.addEventListener("astro:before-preparation", showRouteLoader);
+        document.addEventListener("astro:after-swap", () => {
+          ensureSolidPageBackground();
+          setupShell();
+          const navMenu = document.querySelector("[data-nav-menu]");
+          requestAnimationFrame(() => setActiveNav(navMenu, activeNavLink(navMenu)));
+        });
+        document.addEventListener("astro:page-load", () => {
+          setupShell();
+          hideRouteLoader();
+        });
+
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", setupShell, { once: true });
+        } else {
+          setupShell();
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div class="route-loader" aria-hidden="true" transition:persist="route-loader">
+      <span></span>
+    </div>
+    <div class="page-shell">
+      <div class="ambient-field" aria-hidden="true"></div>
+      <Header title={settings.title} />
+      <main>
+        <slot />
+      </main>
+      <Footer settings={settings} />
+    </div>
+  </body>
+</html>

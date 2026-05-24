@@ -1,0 +1,88 @@
+---
+import EmptyState from "../../components/EmptyState.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { formatDate, getAllPosts, getPostBySlug } from "../../lib/content";
+import type { Post } from "../../lib/types";
+
+export async function getStaticPaths() {
+  const posts = await getAllPosts();
+  return posts.map((post) => ({
+    params: { slug: post.slug },
+    props: { post }
+  }));
+}
+
+const initialPost = Astro.props.post as Post | undefined;
+const post = initialPost || (await getPostBySlug(Astro.params.slug || ""));
+---
+
+{
+  post ? (
+    <BaseLayout
+      title={post.seoTitle || post.title}
+      description={post.seoDescription || post.excerpt}
+      image={post.coverImage?.url}
+      type="article"
+    >
+      <article class="article-shell">
+        <div class="article-main">
+          <header class="article-header">
+            <p class="article-kicker">{post.categories[0]?.title || "Article"}</p>
+            <h1>{post.title}</h1>
+            <p>{post.excerpt}</p>
+            <div class="article-meta">
+              <span>{formatDate(post.publishedAt)}</span>
+              {post.readingMinutes && <span>{post.readingMinutes} 分钟阅读</span>}
+              {post.author?.name && <span>{post.author.name}</span>}
+            </div>
+          </header>
+
+          <figure class="article-cover">
+            {post.coverImage?.url ? (
+              <img src={post.coverImage.url} alt={post.coverImage.alt || post.title} decoding="async" />
+            ) : (
+              <div class="generated-cover" aria-hidden="true">
+                <span></span>
+                <span></span>
+                <span></span>
+              </div>
+            )}
+            {post.coverImage?.caption && <figcaption>{post.coverImage.caption}</figcaption>}
+          </figure>
+
+          <div class="article-content" set:html={post.bodyHtml || ""} />
+        </div>
+
+        <aside class="article-aside" aria-label="文章信息">
+          <div class="aside-panel">
+            <h2>分类</h2>
+            <div class="chip-row">
+              {post.categories.map((category) => (
+                <a class="chip" href={`/categories/${category.slug}`}>{category.title}</a>
+              ))}
+            </div>
+          </div>
+          <div class="aside-panel">
+            <h2>标签</h2>
+            <div class="chip-row">
+              {post.tags.map((tag) => (
+                <a class="chip" href={`/tags/${tag.slug}`}>{tag.title}</a>
+              ))}
+            </div>
+          </div>
+          {post.author && (
+            <div class="aside-panel">
+              <h2>作者</h2>
+              <span>{post.author.name}</span>
+              {post.author.bio && <span>{post.author.bio}</span>}
+            </div>
+          )}
+        </aside>
+      </article>
+    </BaseLayout>
+  ) : (
+    <BaseLayout title="文章不存在">
+      <EmptyState title="文章不存在" description="这篇文章可能尚未发布，或 slug 已经变更。" />
+    </BaseLayout>
+  )
+}

@@ -1,0 +1,84 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+---
+
+<BaseLayout title="搜索" description="搜索博客文章、分类和标签。">
+  <section class="search-shell">
+    <p class="article-kicker">Search</p>
+    <h1>搜索文章</h1>
+    <p>输入标题、摘要、分类或标签关键词。</p>
+
+    <div class="search-box">
+      <input class="search-input" type="search" placeholder="例如 Astro、Sanity、写作方法" data-search-input autocomplete="off" />
+      <div class="article-meta">
+        <span data-search-count>等待输入</span>
+      </div>
+    </div>
+
+    <div class="search-results" data-search-results aria-live="polite"></div>
+  </section>
+
+  <script>
+    type SearchItem = {
+      title: string;
+      slug: string;
+      excerpt: string;
+      categories: string[];
+      tags: string[];
+    };
+
+    const input = document.querySelector<HTMLInputElement>("[data-search-input]");
+    const results = document.querySelector<HTMLElement>("[data-search-results]");
+    const count = document.querySelector<HTMLElement>("[data-search-count]");
+
+    const response = await fetch("/search-index.json");
+    const index = (await response.json()) as SearchItem[];
+
+    function render(items: SearchItem[]) {
+      if (!results || !count) return;
+      results.textContent = "";
+      count.textContent = items.length ? `${items.length} 条结果` : "没有匹配结果";
+
+      for (const item of items) {
+        const link = document.createElement("a");
+        link.className = "search-result";
+        link.href = `/articles/${item.slug}`;
+
+        const title = document.createElement("h2");
+        title.textContent = item.title;
+
+        const excerpt = document.createElement("p");
+        excerpt.textContent = item.excerpt;
+
+        const meta = document.createElement("div");
+        meta.className = "article-meta";
+        const category = document.createElement("span");
+        category.textContent = item.categories.join(" / ") || "文章";
+        const tags = document.createElement("span");
+        tags.textContent = item.tags.join(" / ") || "无标签";
+        meta.append(category, tags);
+
+        link.append(title, excerpt, meta);
+        results.append(link);
+      }
+    }
+
+    input?.addEventListener("input", (event) => {
+      const target = event.target;
+      if (!(target instanceof HTMLInputElement)) return;
+      const value = target.value.trim().toLowerCase();
+      if (!value && results && count) {
+        results.textContent = "";
+        count.textContent = "等待输入";
+        return;
+      }
+
+      const matches = index.filter((item) => {
+        const haystack = [item.title, item.excerpt, ...item.categories, ...item.tags].join(" ").toLowerCase();
+        return haystack.includes(value);
+      });
+
+      render(matches);
+    });
+  </script>
+</BaseLayout>

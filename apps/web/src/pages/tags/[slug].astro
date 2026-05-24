@@ -1,0 +1,38 @@
+---
+import ArticleCard from "../../components/ArticleCard.astro";
+import EmptyState from "../../components/EmptyState.astro";
+import SectionHeading from "../../components/SectionHeading.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getPostsByTag, getTags } from "../../lib/content";
+
+export async function getStaticPaths() {
+  const tags = await getTags();
+  return tags.map((tag) => ({
+    params: { slug: tag.slug },
+    props: { tag }
+  }));
+}
+
+const { tag } = Astro.props;
+const posts = await getPostsByTag(tag.slug);
+---
+
+<BaseLayout title={tag.title} description={tag.description || `${tag.title} 标签下的文章。`}>
+  <section class="taxonomy-hero">
+    <p class="article-kicker">Tag</p>
+    <h1>{tag.title}</h1>
+    {tag.description && <p>{tag.description}</p>}
+  </section>
+  {
+    posts.length ? (
+      <section class="page-section">
+        <SectionHeading title={`${posts.length} 篇文章`} />
+        <div class="article-grid">
+          {posts.map((post) => <ArticleCard post={post} />)}
+        </div>
+      </section>
+    ) : (
+      <EmptyState title="还没有文章" description="这个标签下暂时没有已发布内容。" />
+    )
+  }
+</BaseLayout>
